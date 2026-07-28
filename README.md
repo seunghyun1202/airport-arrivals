@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 인천공항 도착 실시간 보드
 
-## Getting Started
+인천공항 도착편 전체를 편명 입력 없이 한 화면에서 보는 실시간 보드.
+콜밴·주차대행·픽업 대기자를 위한 도구입니다.
 
-First, run the development server:
+- 지연·결항·조기도착 실시간 강조 (색 + 텍스트 이중 표기)
+- 도착 출구·수하물수취대 표시
+- 코드쉐어(공동운항) 편명 묶음 + 어느 편명으로든 검색
+- ★ 즐겨찾기 상단 고정, 변경 시 강조·진동
+- 큰 글씨 모드, 60초 자동 갱신
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 구조
+
+```
+공공데이터 API (인천국제공항공사 여객편 운항현황)
+  → 폴러 (1~2분 간격, /api/cron/poll) → Neon Postgres (스냅샷 + 변화 이벤트)
+  → /api/arrivals (3분 이상 묵으면 스스로 재폴링하는 안전망 내장)
+  → 보드 UI (Next.js)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 개발
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+# .env.local: DATABASE_URL, DATA_GO_KR_API_KEY, CRON_SECRET
+node scripts/setup-db.mjs   # 최초 1회 스키마 생성
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+데이터 출처: 인천국제공항공사 (공공데이터포털)
